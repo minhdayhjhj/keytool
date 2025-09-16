@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Key Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .key-item {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .key-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .key-value {
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            color: #3b82f6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid #ef4444;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .countdown {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .countdown i {
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+    <div class="card max-w-2xl w-full p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                API Key Access
+            </h1>
+            <p class="text-gray-400">Nhận API Key của bạn</p>
+        </div>
+
+        <div class="warning-box">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle text-red-400 mr-3 mt-1"></i>
+                <div>
+                    <p class="font-semibold mb-1">Quy định sử dụng:</p>
+                    <ul class="text-sm text-gray-300 space-y-1">
+                        <li>• API Key chỉ có hiệu lực trong <strong>2 giờ</strong></li>
+                        <li>• Không sử dụng VPN hoặc Proxy để truy cập</li>
+                        <li>• Mỗi người dùng chỉ nhận được 1 key duy nhất</li>
+                        <li>• Key hết hạn sẽ tự động đóng</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="keyContainer" class="mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">API Keys của bạn</h2>
+                <div class="countdown">
+                    <i class="fas fa-clock"></i>
+                    <span id="countdown">00:00:00</span>
+                </div>
+            </div>
+            
+            <div id="keyList" class="space-y-3">
+                <!-- Keys sẽ được hiển thị ở đây -->
+            </div>
+        </div>
+
+        <div class="text-center">
+            <button id="refreshButton" class="btn" onclick="refreshKeys()">
+                <i class="fas fa-sync-alt mr-2"></i>Làm mới Keys
+            </button>
+        </div>
+
+        <div class="mt-8 text-center text-sm text-gray-500">
+            <p>Mỗi key chỉ có hiệu lực trong 2 giờ. Key sẽ tự động đóng khi hết hạn.</p>
+        </div>
+    </div>
+
+    <script>
+        // API Keys
+        const apiKeys = [
+            "2f94c67a3d1e4abf8d92e7f64a3b5c1d",
+            "f83e2a16d9c44ab8a71e9df52c3a7f4e",
+            "41ad9f52e3b24cb89e1f7da5f2a9c63e",
+            "7c92d1a8e3f64ab2f9c5d83a1b7e6f42",
+            "ae93f51c72b64d8fa1c2e9b7d5f83c24",
+            "5d8a92f3e1c74ab9f2e3a8d5c71b9f46",
+            "c93f2a7d5e81b46a92f3c1d7a58e9b24",
+            "1e9c3a7f52d8b64a93f2e1d7c5a8f42b",
+            "7d3f92a1e8c5b46f2a9d3c71e5f8b42a",
+            "e93f5a2c71d8b46f92a1c3e7d5b8f42a",
+            "6a9f3d2e8c51b74f92a3d1c7e5f8b42d",
+            "9c5e2a7d3f81b64a92f3d1e7c5a8b42f",
+            "f3e9c2a7d51b84a92f3d1c7e5a8b42d9",
+            "a7d3f92c5e81b64f92a1d3c7e5f8b42e",
+            "2c9a5e7d3f81b46a92f3d1c7e5f8b42f",
+            "5e3a9d7c2f81b64a92f3d1c7e5f8b42d",
+            "d9a3f5c2e71b84f92a1d3c7e5f8b42c",
+            "7e3a9f2c5d81b64a92f3d1c7e5f8b42a",
+            "f9a3e5d2c71b84a92f3d1e7e5f8b42d",
+            "c7e5a9f3d2b81a64f92e3d1c7e5f8b42"
+        ];
+
+        let startTime = Date.now();
+        let countdownInterval;
+        let hasKey = false;
+
+        // Kiểm tra xem người dùng đã có key chưa
+        function checkUserKey() {
+            const userKey = localStorage.getItem('userApiKey');
+            const keyTime = localStorage.getItem('keyTime');
+            
+            if (userKey && keyTime) {
+                const elapsed = Date.now() - parseInt(keyTime);
+                if (elapsed < 7200000) { // 2 giờ = 7200000 ms
+                    hasKey = true;
+                    displayKey(userKey);
+                    startCountdown(parseInt(keyTime));
+                    return true;
+                } else {
+                    // Key đã hết hạn
+                    localStorage.removeItem('userApiKey');
+                    localStorage.removeItem('keyTime');
+                }
+            }
+            return false;
+        }
+
+        // Hiển thị key
+        function displayKey(key) {
+            const keyList = document.getElementById('keyList');
+            keyList.innerHTML = `
+                <div class="key-item">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-medium">API Key của bạn</span>
+                        <button onclick="copyKey('${key}')" class="text-blue-400 hover:text-blue-300">
+                            <i class="fas fa-copy"></i> Sao chép
+                        </button>
+                    </div>
+                    <div class="key-value">${key}</div>
+                </div>
+            `;
+        }
+
+        // Sao chép key
+        function copyKey(key) {
+            navigator.clipboard.writeText(key).then(() => {
+                showToast('Đã sao chép key!');
+            });
+        }
+
+        // Lấy key mới
+        function getNewKey() {
+            // Kiểm tra xem người dùng đã có key chưa
+            if (hasKey) {
+                showToast('Bạn đã có API Key rồi!');
+                return;
+            }
+
+            // Lấy key ngẫu nhiên từ danh sách
+            const randomIndex = Math.floor(Math.random() * apiKeys.length);
+            const newKey = apiKeys[randomIndex];
+            
+            // Lưu key và thời gian
+            localStorage.setItem('userApiKey', newKey);
+            localStorage.setItem('keyTime', Date.now().toString());
+            
+            hasKey = true;
+            displayKey(newKey);
+            startCountdown(Date.now());
+            
+            showToast('Đã nhận được API Key mới!');
+        }
+
+        // Bắt đầu đếm ngược
+        function startCountdown(keyTime) {
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(() => {
+                const elapsed = Date.now() - keyTime;
+                const remaining = Math.max(0, 7200000 - elapsed); // 2 giờ
+                
+                if (remaining === 0) {
+                    clearInterval(countdownInterval);
+                    localStorage.removeItem('userApiKey');
+                    localStorage.removeItem('keyTime');
+                    hasKey = false;
+                    document.getElementById('keyList').innerHTML = '<p class="text-gray-400">Key đã hết hạn</p>';
+                    showToast('API Key đã hết hạn!');
+                    return;
+                }
+                
+                const hours = Math.floor(remaining / 3600000);
+                const minutes = Math.floor((remaining % 3600000) / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+                
+                document.getElementById('countdown').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Làm mới keys
+        function refreshKeys() {
+            if (!hasKey) {
+                getNewKey();
+            } else {
+                showToast('Bạn đã có API Key rồi!');
+            }
+        }
+
+        // Hiển thị toast
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Kiểm tra VPN/Proxy (giới hạn)
+        function checkVPN() {
+            // Đây chỉ là một kiểm tra đơn giản, không thể hoàn toàn ngăn chặn VPN/Proxy
+            const isPrivate = window.isPrivate || false;
+            
+            if (isPrivate) {
+                document.getElementById('keyContainer').innerHTML = 
+                    '<div class="text-center py-8"><i class="fas fa-ban text-red-400 text-4xl mb-3"></i><p class="text-red-400">Vui lòng tắt VPN/Proxy để truy cập API Key</p></div>';
+                return true;
+            }
+            return false;
+        }
+
+        // Khởi động
+        window.onload = () => {
+            if (!checkVPN()) {
+                if (!checkUserKey()) {
+                    // Hiển thị nút nhận key
+                    document.getElementById('keyList').innerHTML = 
+                        '<div class="text-center py-8"><button onclick="getNewKey()" class="btn"><i class="fas fa-key mr-2"></i>Nhận API Key</button></div>';
+                }
+            }
+        };
+    </script>
+</body>
+</html>
